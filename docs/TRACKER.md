@@ -87,3 +87,57 @@
 | ADR-006-13 | docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md | Consequência inferida | O reuso acopla o módulo aos contratos compartilhados, incluindo os formatos de falha aceitos pelo middleware central | TRANSCRICAO | [09:29] Bruno, [09:30] Larissa |
 | ADR-006-14 | docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md | Consequência | O worker trata as falhas de entrega fora do processo HTTP, pelo fluxo de retentativas e DLQ | TRANSCRICAO | [09:11] Diego, [09:48] Larissa |
 | ADR-006-15 | docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md | Consequência | A API de webhooks mantém as convenções existentes de validação, erros, logs e autorização, com prefixo `WEBHOOK_` para identificar seus erros | TRANSCRICAO | [09:29] Larissa, [09:29] Bruno, [09:30] Larissa, [09:36] Larissa |
+| RFC-CTX-01 | docs/RFC.md | Contexto | Atlas Comercial, MaxDistribuição e Nova Cargo consultam GET /orders periodicamente, com custo e atraso na integração | TRANSCRICAO | [09:00] Marcos |
+| RFC-CTX-02 | docs/RFC.md | Risco comercial | A Atlas sinalizou que pode migrar para um concorrente | TRANSCRICAO | [09:00] Marcos |
+| RFC-CTX-03 | docs/RFC.md | Contexto | Clientes B2B consideram aceitável receber a notificação em menos de 10 segundos | TRANSCRICAO | [09:02] Marcos |
+| RFC-CTX-04 | docs/RFC.md | Integração atual | `OrderService.changeStatus` inicia uma transação Prisma e valida a transição | CODIGO | src/modules/orders/order.service.ts |
+| RFC-CTX-05 | docs/RFC.md | Integração atual | A transação atual ajusta o estoque quando aplicável | CODIGO | src/modules/orders/order.service.ts |
+| RFC-CTX-06 | docs/RFC.md | Integração atual | A atualização do status e a gravação do histórico usam a mesma transação | CODIGO | src/modules/orders/order.service.ts |
+| RFC-PROP-01 | docs/RFC.md | Restrição | O OMS envia notificações de saída para os clientes | TRANSCRICAO | [09:02] Marcos, [09:03] Sofia |
+| RFC-PROP-02 | docs/RFC.md | Requisito Funcional | Cadastrar, listar, editar e remover endpoints pela API autenticada | TRANSCRICAO | [09:31] Marcos, [09:32] Larissa, [09:33] Bruno |
+| RFC-PROP-03 | docs/RFC.md | Decisão | O JWT identifica o operador e a requisição informa o cliente associado ao cadastro | TRANSCRICAO | [09:32] Bruno, [09:32] Larissa |
+| RFC-PROP-04 | docs/RFC.md | Requisito Funcional | Consultar o histórico de entregas de cada webhook pela API | TRANSCRICAO | [09:34] Marcos |
+| RFC-PROP-05 | docs/RFC.md | Decisão | Seguir a estrutura modular e reutilizar Zod, `AppError`, o middleware central de erros e Pino | TRANSCRICAO | [09:28] Bruno, [09:29] Bruno, [09:30] Larissa |
+| RFC-PROP-06 | docs/RFC.md | Requisito Funcional | Selecionar os status de destino por endpoint, como SHIPPED e DELIVERED | TRANSCRICAO | [09:33] Marcos |
+| RFC-PROP-07 | docs/RFC.md | Decisão | Filtrar pelo novo status na inserção, gravando apenas se houver webhook interessado | TRANSCRICAO | [09:34] Bruno |
+| RFC-PROP-08 | docs/RFC.md | Decisão | Gravar o evento na outbox na mesma transação MySQL da mudança de status e enviar por worker separado | TRANSCRICAO | [09:06] Diego, [09:08] Larissa |
+| RFC-PROP-09 | docs/RFC.md | Decisão | Persistir o payload renderizado para preservar o estado do pedido na mudança | TRANSCRICAO | [09:52] Larissa |
+| RFC-PROP-10 | docs/RFC.md | Decisão | Gerar um UUID por evento na inserção na outbox e enviá-lo em `X-Event-Id` | TRANSCRICAO | [09:25] Diego, [09:26] Larissa |
+| RFC-PROP-11 | docs/RFC.md | Decisão | Executar um único worker, em processo separado da API, com polling a cada dois segundos | TRANSCRICAO | [09:10] Larissa, [09:11] Diego, [09:12] Diego, [09:48] Larissa |
+| RFC-PROP-12 | docs/RFC.md | Decisão | Processar pequenos lotes de pendências, começando pelas mais antigas | TRANSCRICAO | [09:08] Diego, [09:09] Diego, [09:12] Diego |
+| RFC-PROP-13 | docs/RFC.md | Decisão | O worker envia por HTTPS e registra o resultado do envio | TRANSCRICAO | [09:06] Diego, [09:08] Diego, [09:23] Sofia, [09:34] Marcos, [09:42] Diego |
+| RFC-PROP-14 | docs/RFC.md | Decisão | Usar HMAC-SHA256 sobre o corpo da requisição de entrega e enviar o resultado em `X-Signature` | TRANSCRICAO | [09:20] Sofia, [09:22] Sofia, [09:44] Diego |
+| RFC-PROP-15 | docs/RFC.md | Decisão | Usar uma secret compartilhada distinta para cada endpoint | TRANSCRICAO | [09:20] Sofia, [09:21] Sofia |
+| RFC-PROP-16 | docs/RFC.md | Decisão | Adotar entrega at-least-once, aceitando que o mesmo evento possa chegar mais de uma vez | TRANSCRICAO | [09:24] Diego, [09:26] Larissa |
+| RFC-PROP-17 | docs/RFC.md | Decisão | O consumidor usa `X-Event-Id` para deduplicar entregas | TRANSCRICAO | [09:25] Diego, [09:26] Larissa |
+| RFC-PROP-18 | docs/RFC.md | Restrição | Considerar falha a ausência de resposta do destino em dez segundos | TRANSCRICAO | [09:42] Diego |
+| RFC-PROP-19 | docs/RFC.md | Decisão | Adotar backoff exponencial. A reunião registrou cinco tentativas no total e a sequência `1m/5m/30m/2h/12h` | TRANSCRICAO | [09:15] Diego, [09:17] Diego, [09:17] Larissa, [09:48] Larissa |
+| RFC-PROP-20 | docs/RFC.md | Decisão | Encaminhar falhas esgotadas para uma DLQ persistente e separada, com dados para diagnóstico | TRANSCRICAO | [09:18] Diego, [09:48] Larissa |
+| RFC-PROP-21 | docs/RFC.md | Decisão | Replay manual recoloca o evento como pendente na outbox | TRANSCRICAO | [09:18] Diego, [09:19] Larissa |
+| RFC-PROP-22 | docs/RFC.md | Restrição | Restringir o replay manual ao papel ADMIN | TRANSCRICAO | [09:36] Larissa |
+| RFC-PROP-23 | docs/RFC.md | Requisito Funcional | Registrar quem realizou o replay para fins de auditoria | TRANSCRICAO | [09:36] Sofia |
+| RFC-PROP-24 | docs/RFC.md | Decisão | Manter as chaves antiga e nova válidas em paralelo por 24 horas após a rotação | TRANSCRICAO | [09:21] Sofia, [09:48] Larissa |
+| RFC-ALT-01 | docs/RFC.md | Trade-off | O HTTP síncrono permitiria envio imediato, mas um destino lento ou indisponível poderia atrasar ou impedir a atualização do pedido | TRANSCRICAO | [09:03] Larissa, [09:04] Bruno |
+| RFC-ALT-02 | docs/RFC.md | Trade-off | Redis Streams permitiria consumo assíncrono com custo de infraestrutura adicional para um time pequeno | TRANSCRICAO | [09:07] Larissa, [09:07] Diego |
+| RFC-ALT-03 | docs/RFC.md | Trade-off | Manter falhas definitivas na outbox pouparia uma tabela, mas separar a DLQ facilita a consulta de pendências, o diagnóstico e o replay | TRANSCRICAO | [09:17] Larissa, [09:18] Diego |
+| RFC-QA-01 | docs/RFC.md | Questão em aberto | Observar rajadas de envios antes de decidir se haverá limite por cliente | TRANSCRICAO | [09:38] Diego, [09:39] Diego, [09:39] Larissa |
+| RFC-QA-02 | docs/RFC.md | Questão em aberto | Reavaliar avisos por e-mail após falhas consecutivas em fase posterior, conforme o impacto | TRANSCRICAO | [09:37] Marcos, [09:37] Larissa |
+| RFC-QA-03 | docs/RFC.md | Questão derivada | Conciliar os cinco envios declarados, que comportam quatro esperas, com os cinco intervalos de backoff citados | TRANSCRICAO | [09:17] Diego, [09:17] Larissa, [09:48] Larissa |
+| RFC-QA-04 | docs/RFC.md | Questão derivada | Definir como assinar entregas durante as 24 horas de coexistência das chaves para atender clientes em migração | TRANSCRICAO | [09:21] Sofia, [09:22] Sofia |
+| RFC-QA-05 | docs/RFC.md | Questão derivada | Do retorno à outbox no replay e do UUID único por evento na inserção surge a questão de preservar ou gerar outro UUID no replay | TRANSCRICAO | [09:18] Diego, [09:25] Diego |
+| RFC-QA-06 | docs/RFC.md | Questão derivada | Definir se eventos posteriores do mesmo pedido podem ser entregues antes de um evento em backoff | TRANSCRICAO | [09:12] Diego, [09:13] Larissa, [09:15] Diego |
+| RFC-QA-07 | docs/RFC.md | Questão derivada | Como registrar resultados e decidir quais envios repetir quando apenas parte dos endpoints interessados confirma o recebimento? | TRANSCRICAO | [09:33] Marcos, [09:44] Sofia, [09:34] Marcos, [09:15] Diego, [09:42] Diego |
+| RFC-RISK-01 | docs/RFC.md | Consequência | O commit ou rollback vale para a mudança e o evento, e o worker desacopla o envio HTTP | TRANSCRICAO | [09:06] Diego |
+| RFC-RISK-02 | docs/RFC.md | Consequência | A escrita adicional da outbox integra a transação e, se falhar, provoca rollback da mudança | TRANSCRICAO | [09:40] Bruno |
+| RFC-RISK-03 | docs/RFC.md | Consequência | Usar índices e lotes pequenos para controlar o custo das consultas à outbox | TRANSCRICAO | [09:07] Bruno, [09:08] Diego |
+| RFC-RISK-04 | docs/RFC.md | Restrição | Arquivar eventos entregues está fora do escopo desta fase | TRANSCRICAO | [09:08] Diego |
+| RFC-RISK-05 | docs/RFC.md | Risco inferido | A espera pelo polling, o acúmulo de pendências e a lentidão do destino podem frustrar a expectativa de recebimento em menos de dez segundos, mesmo com timeout de dez segundos por tentativa HTTP | TRANSCRICAO | [09:02] Marcos, [09:07] Bruno, [09:09] Diego, [09:42] Diego |
+| RFC-RISK-06 | docs/RFC.md | Premissa da reunião | Com um único worker lendo pendências por ordem de criação, a equipe pressupõe ordem por pedido, sem garantia global | TRANSCRICAO | [09:12] Diego, [09:13] Larissa |
+| RFC-RISK-07 | docs/RFC.md | Risco inferido | O backoff pode atrasar eventos anteriores e a expansão para vários workers exige rever a ordem por pedido | TRANSCRICAO | [09:12] Diego, [09:13] Larissa, [09:15] Diego |
+| RFC-RISK-08 | docs/RFC.md | Risco inferido | Se a resposta se perder após o processamento no destino, uma nova tentativa poderá duplicar a entrega | TRANSCRICAO | [09:24] Diego, [09:25] Diego, [09:42] Diego |
+| RFC-RISK-09 | docs/RFC.md | Consequência inferida | A identidade única por evento implica manter o UUID nas retentativas automáticas | TRANSCRICAO | [09:25] Diego, [09:26] Larissa |
+| RFC-RISK-10 | docs/RFC.md | Consequência | Uma falha persistente pode esgotar as tentativas sem entrega bem-sucedida. Uma nova tentativa após a DLQ depende de replay manual | TRANSCRICAO | [09:18] Diego, [09:19] Larissa, [09:48] Larissa |
+| RFC-RISK-11 | docs/RFC.md | Consequência inferida | Operar o worker separado e acompanhar falhas pelo histórico da API e pelos logs | TRANSCRICAO | [09:11] Diego, [09:29] Bruno, [09:34] Marcos |
+| RFC-RISK-12 | docs/RFC.md | Restrição | O painel visual fica fora desta fase | TRANSCRICAO | [09:39] Marcos, [09:40] Larissa |
+| RFC-RISK-13 | docs/RFC.md | Estimativa | A estimativa de três sprints inclui a revisão de segurança | TRANSCRICAO | [09:46] Larissa, [09:47] Larissa |
+| RFC-RISK-14 | docs/RFC.md | Restrição | Reservar pelo menos dois dias úteis para Sofia revisar a assinatura e a geração de chaves antes da implantação | TRANSCRICAO | [09:46] Sofia, [09:49] Sofia |
