@@ -10,7 +10,7 @@ O OMS organiza os domínios em módulos com rotas, controller, service, reposito
 
 ## Decisão
 
-- **Estrutura e validação.** Criar o módulo proposto em `src/modules/webhooks`, seguindo a divisão entre rotas, controller, service, repository e schemas Zod. A lógica de processamento ficará no módulo, com execução pelo processo separado definido no [ADR-002](ADR-002-worker-separado-com-polling-no-mysql.md) ([09:27] Bruno, [09:28] Bruno, [09:30] Larissa).
+- **Estrutura e validação.** Criar o módulo de webhooks em `src/modules/`, seguindo a divisão entre rotas, controller, service, repository e schemas Zod. A lógica de processamento ficará no módulo, com execução pelo processo separado definido no [ADR-002](ADR-002-worker-separado-com-polling-no-mysql.md) ([09:27] Bruno, [09:28] Bruno, [09:30] Larissa).
 - **Erros e logs.** Reutilizar [`AppError`](../../src/shared/errors/app-error.ts) e o middleware centralizado nas rotas, com códigos de erro do novo módulo prefixados por `WEBHOOK_`. Reutilizar o logger Pino no módulo, inclusive no processamento do worker ([09:28] Bruno, [09:29] Larissa, [09:29] Bruno, [09:30] Larissa).
 - **Autorização.** Reutilizar [`requireRole`](../../src/middlewares/auth.middleware.ts#L49) para exigir o papel `ADMIN` no replay manual, conforme o [ADR-003](ADR-003-backoff-e-dlq-separada.md) ([09:36] Larissa).
 

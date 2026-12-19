@@ -14,7 +14,7 @@ O ponto de entrada atual da API é [`src/server.ts`](../../src/server.ts), que i
 
 Executar um único worker em processo Node separado da API. A cada dois segundos, ele consulta a outbox no MySQL, seleciona os pendentes mais antigos por `created_at` em lotes pequenos, faz os envios HTTP e registra seus resultados ([09:06] Diego, [09:08] Diego, [09:09] Diego, [09:11] Diego, [09:12] Diego, [09:48] Larissa).
 
-A integração proposta segue o padrão de inicialização de `src/server.ts` com um novo ponto de entrada, `src/worker.ts`, e um script `npm run worker`. O worker usará uma instância própria de `PrismaClient` conectada ao mesmo MySQL pela mesma `DATABASE_URL` ([09:11] Larissa, [09:11] Diego, [09:30] Bruno).
+A integração proposta seguirá o padrão de inicialização de `src/server.ts`, com um novo ponto de entrada dedicado ao worker e um script próprio de inicialização. O worker usará uma instância própria de `PrismaClient` conectada ao mesmo MySQL pela mesma `DATABASE_URL` ([09:11] Larissa, [09:11] Diego, [09:30] Bruno).
 
 ## Alternativas Consideradas
 
